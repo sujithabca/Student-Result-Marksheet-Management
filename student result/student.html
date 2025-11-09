@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result & Marksheet Management</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif;}
+  body {background:#f2f4f7; color:#222; padding:30px;}
+  h1 {text-align:center; color:#0055a5; margin-bottom:20px;}
+  .container {
+    max-width:800px; margin:auto; background:#fff; padding:25px;
+    border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  }
+  form {display:grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap:15px;}
+  label {font-weight:600;}
+  input[type=text], input[type=number] {
+    width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;
+  }
+  button {
+    grid-column:1 / -1;
+    background:#0055a5; color:#fff; border:none;
+    padding:12px; border-radius:6px; cursor:pointer;
+    font-size:16px; margin-top:10px;
+  }
+  button:hover {background:#0077cc;}
+  .result-box {
+    margin-top:30px; background:#eaf6ff; padding:20px;
+    border-radius:10px; display:none;
+  }
+  .result-box h2 {text-align:center; color:#0055a5; margin-bottom:10px;}
+  table {width:100%; border-collapse:collapse; margin-top:10px;}
+  th, td {
+    border:1px solid #ccc; padding:10px; text-align:center;
+  }
+  th {background:#0077cc; color:#fff;}
+  .summary {margin-top:20px; font-size:16px;}
+  .print-btn {
+    margin-top:15px; background:#00a82d;
+  }
+  .print-btn:hover {background:#009026;}
+  @media (max-width:600px){
+    form{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<h1>🎓 Student Result & Marksheet Management System</h1>
+
+<div class="container">
+  <form id="marksForm">
+    <label>Student Name:</label>
+    <input type="text" id="name" required>
+    <label>Roll No:</label>
+    <input type="text" id="roll" required>
+    <label>Class:</label>
+    <input type="text" id="class" required>
+    <label>Tamil:</label>
+    <input type="number" id="tamil" min="0" max="100" required>
+    <label>English:</label>
+    <input type="number" id="english" min="0" max="100" required>
+    <label>Maths:</label>
+    <input type="number" id="maths" min="0" max="100" required>
+    <label>Science:</label>
+    <input type="number" id="science" min="0" max="100" required>
+    <label>Social Science:</label>
+    <input type="number" id="ss" min="0" max="100" required>
+    <button type="submit">Generate Marksheet</button>
+    
+  </form>
+
+  <div class="result-box" id="resultBox">
+    <h2>📄 Student Marksheet</h2>
+    <p><strong>Name:</strong> <span id="rName"></span></p>
+    <p><strong>Roll No:</strong> <span id="rRoll"></span></p>
+    <p><strong>Class:</strong> <span id="rClass"></span></p>
+    
+    <table>
+      <thead>
+        <tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>
+      </thead>
+      <tbody id="marksTable"></tbody>
+    </table>
+    <div class="summary">
+      <p><strong>Total Marks:</strong> <span id="total"></span></p>
+      <p><strong>Percentage:</strong> <span id="percent"></span>%</p>
+      <p><strong>Result:</strong> <span id="result"></span></p>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Marksheet</button>
+  </div>
+</div>
+
+<script>
+document.getElementById("marksForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  
+  const name = document.getElementById("name").value;
+  const roll = document.getElementById("roll").value;
+  const cls = document.getElementById("class").value;
+  
+  const subjects = [
+    {sub:"Tamil", marks:parseInt(document.getElementById("tamil").value)},
+    {sub:"English", marks:parseInt(document.getElementById("english").value)},
+    {sub:"Maths", marks:parseInt(document.getElementById("maths").value)},
+    {sub:"Science", marks:parseInt(document.getElementById("science").value)},
+    {sub:"Social Science", marks:parseInt(document.getElementById("ss").value)}
+  ];
+  
+  // Calculate total
+  let total = subjects.reduce((sum, s) => sum + s.marks, 0);
+  let percent = (total / 500 * 100).toFixed(2);
+  
+  // Determine grade
+  function grade(m){
+    if(m >= 90) return "A+";
+    else if(m >= 80) return "A";
+    else if(m >= 70) return "B+";
+    else if(m >= 60) return "B";
+    else if(m >= 50) return "C";
+    else if(m >= 40) return "D";
+    else return "F";
+  }
+  
+  let table = "";
+  subjects.forEach(s => {
+    table += `<tr><td>${s.sub}</td><td>${s.marks}</td><td>${grade(s.marks)}</td></tr>`;
+  });
+  
+  // Display results
+  document.getElementById("rName").textContent = name;
+  document.getElementById("rRoll").textContent = roll;
+  document.getElementById("rClass").textContent = cls;
+  document.getElementById("marksTable").innerHTML = table;
+  document.getElementById("total").textContent = total + " / 500";
+  document.getElementById("percent").textContent = percent;
+  document.getElementById("result").textContent = percent >= 40 ? "Pass ✅" : "Fail ❌";
+  
+  document.getElementById("resultBox").style.display = "block";
+});
+</script>
+
+</body>
+</html>
